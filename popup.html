@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ARUN</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+<div id="appShell">
+  <!-- Custom background media sits behind everything, blurred; panels stay opaque enough to keep borders/text readable -->
+  <div id="bgImageLayer" class="bg-image-layer"></div>
+  <video id="bgVideoLayer" class="bg-video-layer" autoplay muted loop playsinline></video>
+
+  <div id="appScroll">
+
+<!-- HEADER -->
+<header class="header">
+  <div class="brand">
+    <div class="brand-icon-wrap">⚡</div>
+    <div>
+      <div class="brand-name">ARUN</div>
+      <div class="brand-version">PRO v3.0 &nbsp;<span class="godmode-badge">GODMODE</span></div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button id="settingsBtn" class="theme-toggle-btn" title="Appearance settings">⚙️</button>
+    <button id="feedbackBtn" class="feedback-btn" title="Send feedback">✉️ Feedback</button>
+    <button id="themeToggle" class="theme-toggle-btn" title="Toggle theme">🌙</button>
+    <div id="totalUsage" class="total-usage">⏱ 0s today</div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="tab-btn active" data-tab="track">Track</button>
+  <button class="tab-btn" data-tab="block">Block</button>
+  <button class="tab-btn" data-tab="speed">Speed</button>
+  <button class="tab-btn" data-tab="pomo">Pomo</button>
+  <button class="tab-btn" data-tab="notes">Notes</button>
+  <button class="tab-btn" data-tab="tasks">Tasks</button>
+  <button class="tab-btn" data-tab="habits">Habits</button>
+</nav>
+
+<!-- ===== TRACK TAB ===== -->
+<section class="tab-content active" id="tab-track">
+
+  <!-- Live bar -->
+  <div class="live-bar">
+    <span class="live-dot"></span>
+    <span id="liveDomain">—</span>
+    <span id="liveTime" class="live-time">0s</span>
+  </div>
+
+  <!-- Date picker -->
+  <div class="date-row">
+    <label class="small-label">Date:</label>
+    <select id="datePicker" class="picker"></select>
+  </div>
+
+  <!-- Today's totals -->
+  <div class="today-stats-row">
+    <div class="today-stat-box study">
+      <div class="today-stat-label">📗 Study Today</div>
+      <div id="todayStudyVal" class="today-stat-val">0s</div>
+    </div>
+    <div class="today-stat-box waste">
+      <div class="today-stat-label">📕 Waste Today</div>
+      <div id="todayWasteVal" class="today-stat-val">0s</div>
+    </div>
+  </div>
+
+  <!-- 7-Day Line Graph (Study vs Waste) -->
+  <div class="chart-section-label">7-Day History</div>
+  <canvas id="dayGraph" width="362" height="120"></canvas>
+  <div class="chart-legend">
+    <span><span class="legend-dot study"></span>Study</span>
+    <span><span class="legend-dot waste"></span>Waste</span>
+  </div>
+
+  <!-- Site list -->
+  <div id="siteList" class="site-list"></div>
+
+</section>
+
+<!-- ===== BLOCK TAB ===== -->
+<section class="tab-content" id="tab-block">
+  <p class="section-title">Blocked Sites</p>
+  <p class="block-hint">Every site works normally — only the ones you add here get blocked.</p>
+  <div class="block-input-row">
+    <input id="blockInput" class="text-input" placeholder="instagram.com" />
+    <button id="addBlockBtn" class="btn btn-danger">+ Add</button>
+  </div>
+  <ul id="blockList" class="block-list"></ul>
+
+  <p class="section-title" style="margin-top:16px">⏰ Auto-Open Scheduler</p>
+  <p class="block-hint">Add a link + a time and it'll open automatically — once daily at that time, or repeating every X minutes.</p>
+  <input id="aoUrlInput" class="text-input" placeholder="https://example.com/page-to-open" />
+  <div class="ao-mode-row">
+    <select id="aoModeSelect" class="picker">
+      <option value="daily">Daily at a time</option>
+      <option value="interval">Repeat every interval</option>
+    </select>
+  </div>
+  <div id="aoDailyRow" class="ao-sub-row">
+    <input type="time" id="aoTimeInput" class="pomo-dur-input" />
+  </div>
+  <div id="aoIntervalRow" class="ao-sub-row" style="display:none">
+    <input type="number" id="aoIntervalInput" class="pomo-dur-input" min="1" value="30" style="width:80px" />
+    <select id="aoIntervalUnit" class="picker" style="flex:1">
+      <option value="1">Minutes</option>
+      <option value="60">Hours</option>
+    </select>
+  </div>
+  <button id="addAutoOpenBtn" class="btn btn-primary" style="width:100%;margin-top:8px">+ Schedule Auto-Open</button>
+  <div id="autoOpenList" class="timetable-list" style="margin-top:8px"></div>
+  <div id="autoOpenEmpty" class="empty-state" style="display:none">No scheduled auto-opens yet.</div>
+</section>
+
+<!-- ===== SPEED TAB ===== -->
+<section class="tab-content" id="tab-speed">
+  <p class="section-title">Video Speed Booster</p>
+  <div class="speed-display">
+    <span id="speedVal">1.0</span><span class="speed-unit">x</span>
+  </div>
+  <input type="range" id="speedSlider" min="0.25" max="15" step="0.25" value="1" class="slider" />
+  <div class="preset-row">
+    <button class="preset-btn" data-speed="0.5">0.5x</button>
+    <button class="preset-btn active" data-speed="1">1x</button>
+    <button class="preset-btn" data-speed="1.5">1.5x</button>
+    <button class="preset-btn" data-speed="2">2x</button>
+    <button class="preset-btn" data-speed="5">5x</button>
+    <button class="preset-btn" data-speed="10">10x</button>
+    <button class="preset-btn" data-speed="15">15x</button>
+  </div>
+  <button id="applySpeed" class="btn btn-primary" style="margin-top:12px;width:100%">Apply to Page</button>
+
+  <div class="adblock-card">
+    <div class="adblock-card-top">
+      <div>
+        <div class="adblock-title">🚫 Ad Blocker</div>
+        <div class="adblock-sub">Blocks Google ad networks + auto-skips YouTube ads</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="adBlockToggle" checked />
+        <span class="switch-slider"></span>
+      </label>
+    </div>
+    <div id="adBlockStatus" class="adblock-status">Active — ads are being blocked</div>
+  </div>
+</section>
+
+<!-- ===== POMO TAB ===== -->
+<section class="tab-content" id="tab-pomo">
+
+  <!-- Duration Settings -->
+  <div class="pomo-settings">
+    <div class="pomo-dur-group">
+      <div class="pomo-dur-label">Study (min)</div>
+      <input type="number" id="studyMinInput" class="pomo-dur-input" value="25" min="1" max="120" />
+    </div>
+    <div class="pomo-dur-group">
+      <div class="pomo-dur-label">Break (min)</div>
+      <input type="number" id="breakMinInput" class="pomo-dur-input" value="5" min="1" max="60" />
+    </div>
+    <button id="applyDurBtn" class="btn btn-ghost" style="padding:6px 12px;font-size:11px;white-space:nowrap">Set</button>
+  </div>
+
+  <div class="pomo-wrap">
+    <svg class="pomo-ring" viewBox="0 0 120 120">
+      <circle class="ring-bg" cx="60" cy="60" r="54"/>
+      <circle id="ringProgress" class="ring-fg" cx="60" cy="60" r="54"
+        stroke-dasharray="339.3" stroke-dashoffset="0"/>
+    </svg>
+    <div class="pomo-center">
+      <div id="pomoLabel" class="pomo-label">STUDY</div>
+      <div id="pomoTime"  class="pomo-time">25:00</div>
+    </div>
+  </div>
+
+  <div class="pomo-controls">
+    <button id="pomoStart" class="btn btn-primary">▶ Start</button>
+    <button id="subjectCycleBtn" class="btn btn-ghost" title="Tap to cycle subject">📚 None</button>
+    <button id="pomoReset" class="btn btn-ghost">↺ Reset</button>
+  </div>
+  <div id="pomoStatus" class="pomo-status"></div>
+
+  <p class="pomo-history-title">Session History</p>
+  <div id="pomoHistory" class="pomo-history">
+    <div class="empty-state">No sessions yet today.</div>
+  </div>
+
+  <!-- Time Stats -->
+  <div class="pomo-stats-row">
+    <div class="pomo-stat-box">
+      <div class="pomo-stat-label">Total</div>
+      <div id="pomoStatTotal" class="pomo-stat-val">0s</div>
+    </div>
+    <div class="pomo-stat-box">
+      <div class="pomo-stat-label">Yesterday</div>
+      <div id="pomoStatYesterday" class="pomo-stat-val">0s</div>
+    </div>
+    <div class="pomo-stat-box">
+      <div class="pomo-stat-label">Today</div>
+      <div id="pomoStatToday" class="pomo-stat-val">0s</div>
+    </div>
+  </div>
+
+  <!-- Subjects -->
+  <p class="section-title" style="margin-top:14px">Subjects</p>
+  <div class="block-input-row">
+    <input id="subjectInput" class="text-input" placeholder="Subject name (e.g. Physics)" />
+    <button id="addSubjectBtn" class="btn btn-primary">+ Add</button>
+  </div>
+  <div id="subjectChips" class="subject-chips"></div>
+  <div id="subjectList" class="subject-list"></div>
+  <button id="subjectGraphToggle" class="btn btn-ghost" style="width:100%;margin-top:6px">📊 Subject Graph (7-day)</button>
+  <canvas id="subjectGraph" width="362" height="110" style="display:none;margin-top:8px"></canvas>
+  <div id="subjectGraphLegend" class="subject-graph-legend"></div>
+
+  <!-- Focus Timetable (auto-block lock) -->
+  <p class="section-title" style="margin-top:14px">Focus Timetable (auto-lock)</p>
+  <p class="block-hint">Only your study sites open in this window — everything else blocks, and the schedule can't be edited until it ends.</p>
+  <div class="timetable-time-row">
+    <input type="time" id="ttStart" class="pomo-dur-input" />
+    <span class="tt-to-label">to</span>
+    <input type="time" id="ttEnd" class="pomo-dur-input" />
+  </div>
+  <input id="ttSitesInput" class="text-input" placeholder="Study sites allowed, comma separated (e.g. youtube.com, docs.google.com)" style="margin-top:6px" />
+  <button id="addTimetableBtn" class="btn btn-danger" style="width:100%;margin-top:6px">🔒 Lock This Schedule</button>
+  <div id="ttLockedMsg" class="tt-locked-msg" style="display:none">🔒 A schedule is currently active — locked until it ends.</div>
+  <div id="timetableList" class="timetable-list"></div>
+
+  <!-- Auto-track subject time by website -->
+  <p class="section-title" style="margin-top:14px">Auto-track by Website</p>
+  <p class="block-hint">Link a site to a subject — time spent there counts straight into that subject, Pomodoro running or not.</p>
+  <div class="block-input-row">
+    <input id="siteSubjectDomainInput" class="text-input" placeholder="e.g. khanacademy.org" />
+    <select id="siteSubjectSelect" class="picker"></select>
+  </div>
+  <button id="addSiteSubjectBtn" class="btn btn-primary" style="width:100%;margin-top:6px">+ Link Site to Subject</button>
+  <div id="siteSubjectList" style="margin-top:8px"></div>
+
+</section>
+
+<!-- ===== NOTES TAB ===== -->
+<section class="tab-content" id="tab-notes">
+  <div class="notes-header">
+    <p class="section-title">Quick Notes</p>
+    <span id="notesSaved" class="saved-badge">Saved ✓</span>
+  </div>
+  <textarea id="notesArea" class="notes-area" placeholder="Type here… auto-saves as draft. You can also paste (Ctrl+V) a photo directly in here."></textarea>
+  <div id="notePendingImages" class="note-images-preview"></div>
+  <input type="file" id="notePhotoInput" accept="image/*" multiple style="display:none" />
+  <div class="notes-btn-row">
+    <button id="addPhotoBtn" class="btn btn-ghost">📷 Add Photo</button>
+    <button id="saveNoteBtn" class="btn btn-primary" style="flex:1">💾 Save Note to History</button>
+    <button id="cancelEditBtn" class="btn btn-ghost" style="display:none">Cancel</button>
+  </div>
+
+  <p class="section-title" style="margin-top:14px">History</p>
+  <div id="notesHistoryList" class="notes-history-list"></div>
+  <div id="notesHistoryEmpty" class="empty-state" style="display:none">No saved notes yet.</div>
+</section>
+
+<!-- ===== TASKS TAB ===== -->
+<section class="tab-content" id="tab-tasks">
+  <div class="tasks-header">
+    <p class="section-title">Tasks</p>
+    <div id="tasksBlockStatus" class="tasks-block-status tasks-blocked">
+      📝 0 Pending
+    </div>
+  </div>
+  <div class="task-hint" id="taskHint">Your to-do list. Doesn't affect site blocking.</div>
+  <div class="block-input-row">
+    <input id="taskInput" class="text-input" placeholder="Add a task…" />
+    <button id="addTaskBtn" class="btn btn-primary">+ Add</button>
+  </div>
+  <ul id="taskList" class="task-list"></ul>
+  <div id="taskEmpty" class="empty-state" style="display:none">No tasks. Sites are unblocked! 🎉</div>
+</section>
+
+<!-- ===== HABITS TAB ===== -->
+<section class="tab-content" id="tab-habits">
+  <p class="section-title">Habits</p>
+
+  <input id="habitNameInput" class="text-input" placeholder="Habit name (e.g. Meditation)" />
+  <div class="habit-add-row">
+    <select id="habitTypeInput" class="picker habit-type-select">
+      <option value="check">Check-off</option>
+      <option value="numeric">Numeric</option>
+    </select>
+    <input id="habitUnitInput" class="text-input habit-unit-input" placeholder="Unit (reps)" style="display:none" />
+    <button id="addHabitBtn" class="btn btn-primary">+ Add</button>
+  </div>
+
+  <div id="habitList" class="habit-list"></div>
+  <div id="habitEmpty" class="empty-state" style="display:none">No habits yet. Add one above!</div>
+
+  <button id="habitHistoryToggle" class="btn btn-ghost" style="width:100%">📜 History</button>
+  <div id="habitHistorySection" class="habit-history-section" style="display:none">
+    <div id="habitHistoryList" class="habit-history-list"></div>
+    <div id="habitHistoryEmpty" class="empty-state" style="display:none">No habit history yet.</div>
+  </div>
+</section>
+
+  </div><!-- /appScroll -->
+</div><!-- /appShell -->
+
+<!-- SETTINGS OVERLAY -->
+<div id="settingsOverlay" class="settings-overlay" style="display:none">
+  <div class="settings-panel">
+    <div class="settings-panel-header">
+      <span>⚙️ Appearance</span>
+      <button id="closeSettingsBtn" class="settings-close-btn">✕</button>
+    </div>
+    <div class="settings-panel-body">
+
+      <div class="settings-row">
+        <label>Font</label>
+        <select id="settingsFontSelect" class="picker">
+          <option value="">Default</option>
+          <option value="'JetBrains Mono', monospace">JetBrains Mono</option>
+          <option value="Georgia, serif">Georgia</option>
+          <option value="'Times New Roman', serif">Times New Roman</option>
+          <option value="Verdana, sans-serif">Verdana</option>
+          <option value="'Courier New', monospace">Courier New</option>
+          <option value="Arial, sans-serif">Arial</option>
+          <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+          <option value="__custom__" id="customFontOption" style="display:none">📁 Uploaded font</option>
+        </select>
+      </div>
+
+      <div class="settings-row">
+        <label>Upload a font file (.ttf / .otf / .woff / .woff2)</label>
+        <input type="file" id="settingsFontUpload" accept=".ttf,.otf,.woff,.woff2" />
+        <div id="customFontName" class="settings-file-name"></div>
+      </div>
+
+      <div class="settings-row settings-row-inline">
+        <label>Accent color</label>
+        <input type="color" id="settingsAccentColor" />
+      </div>
+
+      <div class="settings-row settings-row-inline">
+        <label>Text color</label>
+        <input type="color" id="settingsTextColor" />
+      </div>
+
+      <div class="settings-row settings-row-inline">
+        <label>Background color</label>
+        <input type="color" id="settingsBgColor" />
+      </div>
+
+      <div class="settings-row">
+        <label>Background — photo, GIF, or video</label>
+        <input type="file" id="settingsBgImageUpload" accept="image/*,video/mp4,video/webm" />
+        <div id="bgImageName" class="settings-file-name"></div>
+        <button id="removeBgImageBtn" class="btn btn-ghost" style="display:none;width:100%;margin-top:6px">Remove Background</button>
+      </div>
+
+      <div class="settings-row" id="settingsBgFitRow" style="display:none">
+        <label>Background fit</label>
+        <select id="settingsBgFit" class="picker">
+          <option value="cover">Cover (fill popup, may crop)</option>
+          <option value="contain">Contain (show whole image)</option>
+          <option value="stretch">Stretch (fill exactly)</option>
+        </select>
+      </div>
+
+      <div class="settings-row" id="settingsBlurRow" style="display:none">
+        <label>Background image blur (<span id="settingsBlurVal">6</span>px) — softens the photo itself</label>
+        <input type="range" id="settingsBlurRange" min="0" max="20" value="6" class="settings-slider" />
+      </div>
+
+      <div class="settings-row">
+        <label>Glass panel blur (<span id="settingsPanelBlurVal">18</span>px) — how frosted the cards look</label>
+        <input type="range" id="settingsPanelBlurRange" min="0" max="30" value="18" class="settings-slider" />
+      </div>
+
+      <div class="settings-row">
+        <label>Panel opacity (<span id="settingsPanelAlphaVal">50</span>%) — lower it so the background shows through more</label>
+        <input type="range" id="settingsPanelAlphaRange" min="15" max="90" value="50" class="settings-slider" />
+      </div>
+
+      <div class="settings-row">
+        <label>Panel border strength (<span id="settingsBorderStrengthVal">25</span>%) — raise it so edges don't blend into the image</label>
+        <input type="range" id="settingsBorderStrengthRange" min="0" max="100" value="25" class="settings-slider" />
+      </div>
+
+      <button id="resetSettingsBtn" class="btn btn-danger" style="width:100%;margin-top:12px">Reset to Default</button>
+    </div>
+  </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
